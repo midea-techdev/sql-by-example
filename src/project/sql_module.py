@@ -136,6 +136,50 @@ class DetailDataBaseManager():
         print(" | ".join(column_names))
         total = cls.c.fetchall()
         pprint(total)    
+        @classmethod
+    def brand_total_sold_cars(cls):
+        print("\nTotal sold cars for each brand: ")
+        cls.c.execute("""select m.name, count(*) as total_sold from car c
+                join manufacturer m on m.id = c.manufacturer_id
+                where c.sold = 'yes'
+                group by m.name""")
+        column_names = [description[0] for description in cls.c.description]
+        print(" | ".join(column_names))
+        total = cls.c.fetchall()
+        pprint(total)
+
+    @classmethod
+    def country_average_sales(cls):
+        print("\nAverage sales for each country: ")
+        cls.c.execute("""select m.country, round(avg(sa.sale_price), 2) as average_sales from sale sa
+                join car c on sa.car_id = c.id
+                join manufacturer m on c.manufacturer_id = m.id
+                group by m.country""")
+        column_names = [description[0] for description in cls.c.description]
+        print(" | ".join(column_names))
+        avg_sales = cls.c.fetchall()
+        pprint(avg_sales)
+
+    @classmethod
+    def show_new_cars(cls):
+        print("\nNew cars (0 miles): ")
+        cls.c.execute("select description, mileage, sold from car where mileage = 0")
+        column_names = [description[0] for description in cls.c.description]
+        print(" | ".join(column_names))
+        new_cars = cls.c.fetchall()
+        pprint(new_cars)
+
+    @classmethod
+    def brand_average_price(cls, brand_name):
+        print(f"\nAverage price for {brand_name}: ")
+        cls.c.execute("""select m.name, round(avg(sa.sale_price), 2) as average_price from sale sa
+                join car c on sa.car_id = c.id
+                join manufacturer m on c.manufacturer_id = m.id
+                where m.name = :brand""", {'brand': brand_name})
+        column_names = [description[0] for description in cls.c.description]
+        print(" | ".join(column_names))
+        avg_price = cls.c.fetchall()
+        pprint(avg_price)
 
 '''
 DetailDataBaseManager.add_customer("jess","re@gmail.com","2343 54")
@@ -188,3 +232,8 @@ DetailDataBaseManager.show_sellers_total()
 
 DetailDataBaseManager.manufacturer_total_cars()
 DetailDataBaseManager.country_total_cars()
+DetailDataBaseManager.brand_total_sold_cars()
+DetailDataBaseManager.country_average_sales()
+DetailDataBaseManager.show_new_cars()
+DetailDataBaseManager.brand_average_price("bmw")
+
